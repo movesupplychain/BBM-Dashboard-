@@ -505,6 +505,7 @@
   <button class="tab-btn disabled-soft" data-pane="top">Top Selling</button>
   <button class="tab-btn disabled-soft" data-pane="disc">Discontinued</button>
   <button class="tab-btn disabled-soft" data-pane="reports">Reports</button>
+  <button class="tab-btn disabled-soft" data-pane="poplan">PO Planning</button>
 </nav>
 
 <main>
@@ -946,6 +947,39 @@
         </table>
       </div>
       <div class="pager" id="reports-pager">
+        <span class="info"></span>
+        <span class="spacer"></span>
+        <label>Rows: <select class="page-size">
+          <option>25</option><option selected>50</option><option>100</option><option value="0">All</option>
+        </select></label>
+        <button class="prev">‹ Prev</button>
+        <span class="page-num"></span>
+        <button class="next">Next ›</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="pane-poplan" class="pane">
+    <div class="card">
+      <div class="pane-head">
+        <h2>PO Planning</h2>
+        <div class="pane-sub">Demand Forecast &amp; PO Planning — Jan &amp; Feb 2027 · sort, filter and search per column</div>
+      </div>
+      <div style="padding: 14px 16px; border-bottom: 1px solid var(--border-soft); background: var(--bg-soft); display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <span class="label-group">View:</span>
+        <button class="ops-trigger poplan-pick active" data-view="full"><span class="trigger-text">Full Detail</span></button>
+        <button class="ops-trigger poplan-pick" data-view="simple"><span class="trigger-text">PO Summary</span></button>
+        <input type="text" id="poplan-search" placeholder="Search SKU, title or notes…" style="padding: 5px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 11.5px; font-family: inherit; min-width: 220px; margin-left: 8px;" />
+        <button onclick="exportPoplanToExcel()" type="button" style="margin-left:auto; background:#1E6B22; color:#fff; border:1px solid #1E6B22; font-weight:700; font-size:11.5px; padding:5px 12px; border-radius:6px; cursor:pointer; white-space:nowrap;">&#11015; Export to Excel</button>
+      </div>
+      <div id="poplan-stats" style="padding: 14px 16px 4px; display:grid; grid-template-columns:repeat(4,1fr); gap:12px;"></div>
+      <div id="poplan-summary" style="padding: 10px 16px; font-size: 12px; color: var(--green-dark); font-weight:600;"></div>
+      <div class="raw-table-wrap" style="min-height: 200px;">
+        <table class="raw-data-table top-selling-table" id="poplan-table">
+          <tbody><tr><td style="padding: 20px; text-align: center; color: #5C6B7A;">Loading PO Planning…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="pager" id="poplan-pager">
         <span class="info"></span>
         <span class="spacer"></span>
         <label>Rows: <select class="page-size">
@@ -7707,6 +7741,7 @@ function ensureMonthlyRendered() {
 }
 
 // Tab switching
+const PO_PLANNING = {"headers":["SKU","Title","Cost ($)","Status","First Transaction","last transaction","Stock on Jan 1","Jan forecast","Delayed preorders (from Dec)","JAN PO  (order now)","Stock on Feb 1","Feb forecast","Safety stock","FEB PO  (order by Dec 11)","TOTAL PO"],"rows":[["CharmBaba-GOLD","Baba Yaga Charm","$18.46","Active","Aug 12, 2026","Nov 26, 2026","35.7","99.5","0","64","1","89.5","44.8","134","198"],["CharmBaba-SIL","Baba Yaga Charm","$18.46","Active","Aug 12, 2026","Nov 26, 2026","56.8","53.5","0","0","4","48.1","24.1","69","69"],["CharmSam-GOLD","Pre-Order: Samhain Pumpkin Charm","$50.46","Active","May 20, 2026","Nov 24, 2026","2.9","7.6","0","5","1","7.0","1.8","8","13"],["CharmMab-GOLD","Pre-Order: Mabon Acorn Charm","$43.96","Active","May 20, 2026","Nov 25, 2026","0","6.2","2.3","9","1","5.7","1.4","7","16"],["CharmBird-SIL","Flying Raven Charm","$11.12","Active","Jan 1, 2025","Nov 25, 2026","6.5","6.8","0","1","1","6.3","1.6","7","8"],["CharmHec-GOLD","Hecate's Wheel Charm","$13.29","Active","Jan 15, 2025","Nov 23, 2026","12.1","7.0","0","0","6","6.5","1.6","3","3"],["CharmHecKey-SIL","Key of Hecate Charm","$18.66","Active","Jan 21, 2026","Nov 25, 2026","0","5.6","0","6","1","5.2","1.3","6","12"],["CharmYule-GOLD","Pre-Order: Yule Wreath Charm","$25.46","Active","May 20, 2026","Nov 20, 2026","1.7","5.2","0","4","1","4.8","1.2","6","10"],["CharmHecKey-GOLD","Key of Hecate Charm","$18.66","Active","Jan 21, 2026","Nov 19, 2026","2.9","5.6","0","3","1","5.2","1.3","6","9"],["CharmLug-GOLD","Pre-Order: Lughnasadh Wheat Charm","$10.98","Active","May 20, 2026","Nov 20, 2026","0","3.2","1.4","5","1","3.0","0.7","3","8"],["CharmLit-GOLD","Pre-Order: Litha Sun Charm","$13.01","Active","May 20, 2026","Oct 31, 2026","2.4","3.8","0","2","1","3.5","0.9","4","6"],["CharmTG-SIL","Triple Goddess Charm","$6.08","Active","Jan 4, 2025","Nov 21, 2026","0","3.2","0","4","1","3.0","0.7","3","7"],["CharmYule-SIL","Pre-Order: Yule Wreath Charm","$25.46","Active","May 20, 2026","Nov 19, 2026","0","4.8","1.6","7","1","4.4","1.1","5","12"],["CharmMab-SIL","Pre-Order: Mabon Acorn Charm","$43.96","Active","May 20, 2026","Nov 20, 2026","0","6.2","0.3","7","1","5.7","1.4","7","14"],["WitchKnotNecklace-SIL","Witch's Knot Necklace","$15.89","Active","Jan 1, 2025","Nov 17, 2026","0","5.0","0","5","1","4.6","1.2","5","10"],["CharmBel-GOLD","Pre-Order: Beltane Maypole Charm","$11.26","Active","May 20, 2026","Oct 21, 2026","1.0","4.0","0","3","1","3.7","0.9","4","7"],["CharmPentacle-SIL","Pentacle Charm","$7.83","Active","Jan 1, 2025","Nov 25, 2026","0","3.8","0","4","1","3.5","0.9","4","8"],["CharmImb-GOLD","Pre-Order: Imbolc Wishing Well Charm","$15.66","Active","May 20, 2026","Nov 5, 2026","3.6","3.2","0","0","1","3.0","0.7","3","3"],["CharmOst-GOLD","Pre-Order: Ostara Butterfly Charm","$9.76","Active","May 20, 2026","Nov 7, 2026","5.4","2.8","0","0","3","2.6","0.6","1","1"],["CHBALL-GOLD","Crystal Ball Charm","$13.44","Active","Sep 17, 2025","Nov 25, 2026","5.4","3.8","0","0","2","3.5","0.9","3","3"],["CharmBird-GOLD","Flying Raven Charm","$11.12","Active","Jan 24, 2025","Nov 26, 2026","11.3","5.4","0","0","6","5.0","1.3","1","1"],["CHBRACE-BLT-SIL","Charm Bracelet - Black Tourmaline","$22.40","Active","Apr 12, 2026","Nov 25, 2026","9.7","6.2","0","0","4","5.7","1.4","4","4"],["CharmBroom-GOLD","Witch's Broom Besom Charm","$7.21","Active","Jan 1, 2025","Nov 23, 2026","0","7.0","0","7","1","6.5","1.6","8","15"],["CharmLit-SIL","Pre-Order: Litha Sun Charm","$13.01","Active","May 20, 2026","Nov 25, 2026","0","3.8","1.6","6","1","3.5","0.9","4","10"],["CharmLilith-SIL","Lilith Charm","$10.23","Active","Jan 15, 2025","Nov 24, 2026","0.0","4.0","0","4","1","3.7","0.9","4","8"],["CharmLilith-GOLD","Lilith Charm","$10.23","Active","Jan 15, 2025","Nov 21, 2026","0","2.8","0","3","1","2.6","0.6","3","6"],["CHBTLE-SIL","Witch's Potion Bottle Charm","$22.86","Active","Sep 17, 2025","Nov 19, 2026","0","1.6","0","2","1","1.5","0.4","1","3"],["Chain2-GOLD","Moonthread Cable Chain Charm Necklace","$10.88","Active","Apr 9, 2025","Nov 25, 2026","0","3.8","0","4","1","3.5","0.9","4","8"],["CharmOst-SIL","Pre-Order: Ostara Butterfly Charm","$9.76","Active","May 20, 2026","Nov 25, 2026","0","3.6","3.2","7","1","3.3","0.8","4","11"],["CharmImb-SIL","Pre-Order: Imbolc Wishing Well Charm","$15.66","Active","May 20, 2026","Nov 26, 2026","0","3.4","1.8","6","1","3.2","0.8","3","9"],["CharmLug-SIL","Pre-Order: Lughnasadh Wheat Charm","$10.98","Active","May 20, 2026","Nov 7, 2026","0","3.4","1.8","6","1","3.2","0.8","3","9"],["CHNECK-BLT-GOLD","Charm Necklace - Black Tourmaline","$38.21","Active","Apr 15, 2026","Nov 24, 2026","0","5.0","0","5","1","4.6","1.2","5","10"],["CharmBel-SIL","Pre-Order: Beltane Maypole Charm","$11.26","Active","May 20, 2026","Nov 20, 2026","5.4","2.8","0","0","3","2.6","0.6","1","1"],["LariatChain-SIL","Lariat Charm Necklace Silver","$27.44","Active","Jul 1, 2026","Nov 25, 2026","6.9","5.6","0","0","2","5.2","1.3","5","5"],["CharmMerk-GOLD","Merkaba Charm","$8.14","Active","Jan 16, 2025","Nov 19, 2026","1.8","3.6","0","2","1","3.3","0.8","4","6"],["CharmPentacle-GOLD","Pentacle Charm","$7.83","Active","Jan 4, 2025","Nov 25, 2026","0","1.0","0","1","1","0.9","0.2","1","2"],["CHBTLE-GOLD","Witch's Potion Bottle Charm","$22.86","Active","Sep 17, 2025","Nov 26, 2026","0","2.6","0","3","1","2.4","0.6","3","6"],["CharmBell-SIL","Witch's Bell Charm","$16.37","Active","Oct 7, 2026","Nov 25, 2026","0","5.4","0","6","1","5.1","1.3","6","12"],["WitchKnotNecklace-GOLD","Witch's Knot Necklace","$15.89","Active","Jan 12, 2025","Nov 14, 2026","0","0.6","0","1","1","0.6","0.1","0","1"],["CharmFreya-GOLD","Freya Charm","$6.68","Active","Jan 15, 2025","Nov 24, 2026","5.2","3.4","0","0","2","3.2","0.8","2","2"],["CharmMoonHeart-SIL","Moon Phases with Heart Charm","$14.31","Active","Jan 21, 2026","Nov 25, 2026","0.8","1.6","0","1","1","1.5","0.4","1","2"],["PrlExtender-GOLD","Pearl Oval Link Extender - 2 Inches","$10.36","Active","Aug 14, 2025","Nov 22, 2026","3.0","2.0","0","0","2","1.9","0.5","1","1"],["CharmMoonHeart-GOLD","Moon Phases with Heart Charm","$14.31","Active","Jan 21, 2026","Nov 22, 2026","1.0","2.0","0","1","1","1.9","0.5","2","3"],["CharmOdin-SIL","Preorder: Odin Charm (Ships end October 2026)","$19.71","Active","Sep 9, 2026","Nov 24, 2026","10.7","7.2","0","0","4","6.7","1.7","5","5"],["NKHECATE-GOLD","Hecate Necklace","$17.89","Active","Jan 16, 2026","Nov 23, 2026","0","2.4","0","3","1","2.2","0.6","2","5"],["CharmErth-SIL","Earth Elemental Charm","$14.20","Active","Nov 25, 2026","Nov 26, 2026","0","10.2","0","11","1","9.5","2.4","11","22"],["NKHECATE-SIL","Hecate Necklace","$17.89","Active","Jan 15, 2026","Nov 25, 2026","0","2.6","0","3","1","2.4","0.6","3","6"],["CHBCAT-GOLD","Black Cat Charm","$18.69","Active","Sep 17, 2025","Nov 17, 2026","7.8","4.6","0","0","4","4.3","1.1","2","2"],["CharmArtemis-GOLD","Artemis Charm","$7.83","Active","Jul 16, 2025","Nov 24, 2026","0.2","1.4","0","2","1","1.3","0.3","1","3"],["CharmHad-GOLD","Preorder: Hades Charm (Ships end October 2026)","$13.61","Active","Sep 9, 2026","Nov 18, 2026","1.8","3.6","0","2","1","3.3","0.8","4","6"],["CharmCat-SIL","Cat Charm","$9.06","Active","Jan 1, 2025","Nov 25, 2026","4.8","3.6","0","0","2","3.3","0.8","3","3"],["CHBCAT-SIL","Black Cat Charm","$18.69","Active","Sep 17, 2025","Nov 24, 2026","0","2.2","0","3","1","2.0","0.5","2","5"],["CharmBat-SIL","Bat Charm","$16.12","Active","Oct 7, 2026","Nov 23, 2026","0","5.4","0","6","1","5.1","1.3","6","12"],["CharmErth-GOLD","Earth Elemental Charm","$16.20","Active","Nov 25, 2026","Nov 25, 2026","4.0","9.0","0","5","1","8.4","2.1","10","15"],["CharmAir-SIL","Air Elemental Charm","$13.10","Active","Nov 25, 2026","Nov 26, 2026","0","8.6","0","9","1","8.0","2.0","9","18"],["CharmWtr-SIL","Water Elemental Charm","$13.80","Active","Nov 25, 2026","Nov 26, 2026","14.9","8.6","0","0","7","8.0","2.0","3","3"],["ChamKnot-SIL","Witch's Knot Charm","$11.61","Active","Oct 7, 2026","Nov 25, 2026","0","4.8","0","5","1","4.5","1.1","5","10"],["CharmCLK-SIL","Celtic Love Knot Charm","$11.13","Active","Jan 21, 2026","Oct 29, 2026","0","2.0","0","2","1","1.9","0.5","2","4"],["CharmHad-SIL","Preorder: Hades Charm (Ships end October 2026)","$13.61","Active","Sep 9, 2026","Nov 25, 2026","0","6.0","1.9","8","1","5.6","1.4","6","14"],["LariatChain-GOLD","Lariat Charm Necklace Gold","$27.44","Active","Jul 3, 2026","Nov 25, 2026","0","4.2","0","5","1","3.9","1.0","4","9"],["CharmBell-GOLD","Witch's Bell Charm","$16.37","Active","Oct 7, 2026","Nov 25, 2026","6.6","5.2","0","0","2","4.9","1.2","5","5"],["CharmCLK-GOLD","Celtic Love Knot Charm","$11.13","Active","Jan 25, 2026","Oct 28, 2026","0","1.8","0","2","1","1.7","0.4","2","4"],["CharmFir-SIL","Fire Elemental Charm","$12.30","Active","Nov 25, 2026","Nov 26, 2026","0","8.1","0","9","1","7.6","1.9","9","18"],["CharmOwl-GOLD","Athena Owl Charm","$26.46","Active","Jan 15, 2025","Nov 24, 2026","2.6","3.2","0","1","1","3.0","0.7","3","4"],["CharmBat-GOLD","Bat Charm","$16.12","Active","Oct 7, 2026","Nov 26, 2026","0","6.3","0","7","1","5.8","1.5","7","14"],["GB-BTOU","Gemstone Charm Bracelet - Black Tourmaline","$9.81","Active","Jun 10, 2026","Nov 16, 2026","0","3.0","0","3","1","2.8","0.7","3","6"],["CharmCern-SIL","Preorder: Cernunnos Charm (Ships end October 2026)","$12.26","Active","Sep 9, 2026","Nov 25, 2026","0","7.2","2.3","10","1","6.7","1.7","8","18"],["CharmFir-GOLD","Fire Elemental Charm","$14.50","Active","Nov 25, 2026","Nov 25, 2026","2.5","7.7","0","6","1","7.2","1.8","9","15"],["CharmKnot-GOLD","Witch's Knot Charm","$11.61","Active","Oct 7, 2026","Nov 25, 2026","0","4.4","0","5","1","4.1","1.0","5","10"],["CharmAphr-SIL","Aphrodite Charm","$9.97","Active","Jan 15, 2025","Nov 16, 2026","1.6","1.2","0","0","1","1.1","0.3","1","1"],["CharmCern-GOLD","Preorder: Cernunnos Charm (Ships end October 2026)","$12.26","Active","Sep 9, 2026","Nov 18, 2026","0","9.0","1.9","11","1","8.3","2.1","10","21"],["CharmAir-GOLD","Air Elemental Charm","$14.90","Active","Nov 25, 2026","Nov 26, 2026","2.4","7.3","0","5","1","6.8","1.7","8","13"],["CharmOwl-SIL","Athena Owl Charm","$26.46","Active","Jan 15, 2025","Nov 6, 2026","0","1.2","0","2","1","1.1","0.3","1","3"],["charmwitch-GOLD","Flying Witch Charm","$9.61","Active","Jan 23, 2025","Nov 18, 2026","0","2.2","0","3","1","2.0","0.5","2","5"],["CHBRACE-RQ-GOLD","Charm Bracelet - Rose Quartz","$22.40","Active","Apr 11, 2026","Nov 22, 2026","0","2.4","0","3","1","2.2","0.6","2","5"],["CharmCdl-GOLD","Ritual Candle Charm","$17.27","Active","Oct 7, 2026","Nov 21, 2026","0","4.0","0","4","1","3.7","0.9","4","8"],["CharmCdl-SIL","Ritual Candle Charm","$17.27","Active","Oct 7, 2026","Nov 14, 2026","0","5.0","0","6","1","4.7","1.2","5","11"],["CharmMedusa-GOLD","Medusa Charm","$12.88","Active","Jul 18, 2025","Oct 25, 2026","0","1.8","0","2","1","1.7","0.4","2","4"],["GB-MOON","Gemstone Charm Bracelet - Moonstone","$12.63","Active","Jun 10, 2026","Nov 25, 2026","3.0","2.0","0","0","2","1.9","0.5","1","1"],["ChamGaia-SIL","Gaia Charm","$13.43","Active","Dec 8, 2025","Nov 14, 2026","0","1.0","0","1","1","0.9","0.2","1","2"],["CharmHgl-GOLD","Hourglass Charm","$21.27","Active","Oct 7, 2026","Nov 25, 2026","0","3.3","0","4","1","3.1","0.8","3","7"],["CharmIsis-GOLD","Isis Charm","$10.99","Active","Jul 17, 2025","Nov 23, 2026","1.2","1.4","0","1","1","1.3","0.3","1","2"],["CHBRACE-MOON-GOLD","Charm Bracelet - Moonstone","$20.64","Active","Oct 28, 2026","Nov 25, 2026","7.8","4.6","0","0","4","4.3","1.1","2","2"],["CharmHgl-SIL","Hourglass Charm","$21.27","Active","Oct 7, 2026","Nov 25, 2026","0","3.8","0","4","1","3.5","0.9","4","8"],["CharmTGRQ-GOLD","Triple Goddess Rose Quartz Charm","$11.26","Active","Jan 23, 2026","Nov 5, 2026","0","1.2","0","2","1","1.1","0.3","1","3"],["CharmAri-SIL","Arianrhod Charm","$19.28","Active","Dec 2, 2025","Oct 28, 2026","0","0.4","0","1","1","0.4","0.1","0","1"],["CharmAri-GOLD","Arianrhod Charm","$19.28","Active","Dec 7, 2025","Oct 24, 2026","0","1.2","0","2","1","1.1","0.3","1","3"],["CHNECK-TOG-18-GOLD","Magick Keeper Reversible Charm Necklace","$37.40","Active","Oct 21, 2026","Nov 23, 2026","0","2.9","0","3","1","2.7","0.7","3","6"],["OLinkAnklet-GOLD","Oval Link Charm Anklet","$33.89","Active","Jan 15, 2025","Nov 23, 2026","0.2","0.4","0","1","1","0.4","0.1","0","1"],["WitchCh-SIL","Witch PavÃ© Charm","$17.33","Active","Feb 26, 2025","Nov 14, 2026","0","1.4","0","2","1","1.3","0.3","1","3"],["CharmMW2-GOLD","Moon Witch Charm II","$14.89","Active","Dec 8, 2025","Nov 17, 2026","0","0.8","0","1","1","0.7","0.2","0","1"],["CharmSW-SIL","Limited Edition: Smiley Witch Charm","$23.37","Active","Nov 6, 2026","Nov 25, 2026","3.1","4.0","0","1","1","3.7","0.9","4","5"],["CharmMedusa-SIL","Medusa Charm","$12.05","Active","Jul 16, 2025","Oct 19, 2026","0","0.2","0","1","1","0.2","0.0","0","1"],["CharmCer-GOLD","Cerridwen Charm","$19.36","Active","Dec 1, 2025","Nov 17, 2026","0","0.4","0","1","1","0.4","0.1","0","1"],["CharmCer-SIL","Cerridwen Charm","$19.36","Active","Oct 29, 2025","Oct 2, 2026","0","0.4","0","1","1","0.4","0.1","0","1"],["CHNECK-TOG-18-SIL","Magick Keeper Reversible Charm Necklace","$37.40","Active","Oct 21, 2026","Nov 24, 2026","0","2.1","0","3","1","1.9","0.5","2","5"],["CharmMW1-GOLD","Moon Witch Charm I","$15.19","Active","Dec 1, 2025","Sep 20, 2026","0","1.2","0","2","1","1.1","0.3","1","3"],["MgkPav-GOLD","Magickal Pave Charm","$12.08","Active","Dec 17, 2025","Oct 12, 2026","0.0","1.0","0","1","1","0.9","0.2","1","2"],["MgkPav-SIL","Magickal Pave Charm","$12.08","Active","Oct 29, 2025","Nov 9, 2026","0","0.6","0","1","1","0.6","0.1","0","1"],["EARHECATE-GOLD","Hecate Earrings","$22.64","Active","Jan 15, 2026","Nov 25, 2026","0","0.2","0","1","1","0.2","0.0","0","1"],["EARHECATE-SIL","Hecate Earrings","$22.64","Active","Jan 15, 2026","Oct 9, 2026","0","0.8","0","1","1","0.7","0.2","0","1"],["OLLARIAT-SIL","Oval Link Lariat Charm Necklace","$27.44","Active","Nov 19, 2026","Nov 26, 2026","1.6","2.7","0","2","1","2.5","0.6","3","5"],["CHNECK-TOG-20-SIL","Magick Keeper Reversible Charm Necklace","$37.40","Active","Oct 21, 2026","Nov 19, 2026","3.0","2.5","0","0","1","2.3","0.6","2","2"],["TGCFeb-Ame-GLD","Triple Goddess Birthstone Charm","$10.55","Active","Nov 17, 2026","Nov 26, 2026","0","2.3","0","3","1","2.1","0.5","2","5"]]};
 // ============ Reports tab (At-Risk / Dead Stock / Overstock) ============
 const reportsState = { type: 'atrisk', search: '', colFilters: {}, sortCol: null, sortDir: 'asc', page: 0, pageSize: 50, wired: false, headType: null };
 const REPORT_DEFS = {
@@ -7800,6 +7835,9 @@ function ensureRptStyle(){
     +'.rpt-filter-btn{border:none;background:rgba(255,255,255,.18);color:#fff;cursor:pointer;font-size:8px;line-height:1;padding:3px 5px;border-radius:3px;opacity:.85;flex:0 0 auto;}'
     +'.rpt-filter-btn:hover{opacity:1;background:rgba(255,255,255,.35);}'
     +'.rpt-filter-btn.active{background:#F2B705;color:#1f2937;opacity:1;}'
+    +'#poplan-table td.num{text-align:center !important;}'
+    +'#poplan-table th.num .rpt-th{justify-content:center;gap:4px;}'
+    +'#poplan-table th.num .rpt-sort{text-align:center;}'
     +'.bbm-rem{min-width:130px;min-height:16px;padding:3px 6px;border:1px dashed #C9B6E8;border-radius:4px;background:#FCFBFE;cursor:text;outline:none;font-size:11px;color:#2A1A3E;white-space:pre-wrap;}'
     +'.bbm-rem:hover{border-color:#9A7BD0;}'
     +'.bbm-rem:focus{border:1px solid #6D28D9;background:#fff;box-shadow:0 0 0 2px rgba(109,40,217,.15);}'
@@ -7975,6 +8013,154 @@ function exportReportToExcel(){
   }catch(e){ console.error('report export error',e); }
 }
 
+
+// ============ PO Planning tab (Forecast & PO — Jan/Feb 2027) ============
+const poplanState = { view:'full', search:'', colFilters:{}, sortCol:null, sortDir:'asc', page:0, pageSize:50, wired:false };
+const POPLAN_SIMPLE_COLS = ['SKU','Title','JAN PO  (order now)','FEB PO  (order by Dec 11)','TOTAL PO','Status','First Transaction','last transaction'];
+function _normh(s){ return String(s).replace(/\s+/g,' ').trim().toLowerCase(); }
+function getPoplanData(){
+  const src=(typeof PO_PLANNING!=='undefined')?PO_PLANNING:{headers:[],rows:[]};
+  let headers=(src.headers||[]).slice(), rows=(src.rows||[]);
+  if(poplanState.view==='simple'){
+    const want=POPLAN_SIMPLE_COLS.map(_normh);
+    const idx=[];
+    want.forEach(w=>{ const j=(src.headers||[]).findIndex(h=>_normh(h)===w); if(j>=0) idx.push(j); });
+    headers=idx.map(i=>src.headers[i]);
+    rows=(src.rows||[]).map(r=>idx.map(i=>r[i]));
+  }
+  const cols=headers.slice();
+  const numCols=new Set();
+  const sample=rows.slice(0,60);
+  cols.forEach((h,i)=>{ let num=0,tot=0;
+    for(const r of sample){ const v=(r[i]==null?'':String(r[i])).trim(); if(v==='')continue; tot++; if(/^[-$]?[\d,]+(\.\d+)?%?$/.test(v)) num++; }
+    if(tot>0 && num/tot>=0.7) numCols.add(i);
+  });
+  const out=rows.map(r=>{ const text=r.map(v=>String(v==null?'':v)); return {cells:text.slice(), text}; });
+  return {cols,numCols,rows:out};
+}
+function _filterPoplan(data){
+  let rows=data.rows;
+  const q=poplanState.search.trim().toLowerCase();
+  if(q) rows=rows.filter(r=>r.text.join(' ').toLowerCase().includes(q));
+  const cf=poplanState.colFilters;
+  const active=Object.keys(cf).filter(k=>cf[k]&&cf[k].size);
+  if(active.length) rows=rows.filter(r=>active.every(k=>cf[k].has(String(r.text[k]||''))));
+  const sc=poplanState.sortCol;
+  if(sc!=null && sc<data.cols.length){
+    const numeric=data.numCols.has(sc);
+    const pnum=v=>{ const n=parseFloat(String(v).replace(/[^0-9.\-]/g,'')); return isNaN(n)?null:n; };
+    const dir=poplanState.sortDir==='desc'?-1:1;
+    rows=rows.slice().sort((a,b)=>{ let x=a.text[sc]??'',y=b.text[sc]??'';
+      if(numeric){ const nx=pnum(x),ny=pnum(y); if(nx==null&&ny==null)return 0; if(nx==null)return 1; if(ny==null)return -1; return (nx-ny)*dir; }
+      return String(x).localeCompare(String(y),undefined,{numeric:true})*dir; });
+  }
+  return rows;
+}
+function renderPoplanHead(data){
+  ensureRptStyle();
+  const thead=document.querySelector('#poplan-table thead')||(()=>{const t=document.createElement('thead');document.getElementById('poplan-table').prepend(t);return t;})();
+  let h='<tr>'+data.cols.map((c,i)=>{
+    const active=poplanState.colFilters[i]&&poplanState.colFilters[i].size;
+    const sorted=poplanState.sortCol===i; const arrow=sorted?(poplanState.sortDir==='desc'?' ▼':' ▲'):' ⇅';
+    return '<th'+(data.numCols.has(i)?' class="num"':'')+'><div class="rpt-th"><span class="rpt-sort'+(sorted?' sorted':'')+'" data-col="'+i+'" title="Click to sort">'+c+'<span class="rpt-arrow">'+arrow+'</span></span><button type="button" class="rpt-filter-btn'+(active?' active':'')+'" data-col="'+i+'" title="Filter / tick values in this column">▼</button></div></th>';
+  }).join('')+'</tr>';
+  thead.innerHTML=h;
+  thead.querySelectorAll('.rpt-filter-btn').forEach(btn=>btn.addEventListener('click',e=>{ e.stopPropagation(); openPoplanColPopover(parseInt(btn.dataset.col,10),data,btn); }));
+  thead.querySelectorAll('.rpt-sort').forEach(el=>el.addEventListener('click',e=>{ e.stopPropagation(); const i=parseInt(el.dataset.col,10);
+    if(poplanState.sortCol===i){ poplanState.sortDir=(poplanState.sortDir==='asc')?'desc':'asc'; } else { poplanState.sortCol=i; poplanState.sortDir='asc'; }
+    poplanState.page=0; renderPoplanHead(getPoplanData()); renderPoplanBody(); }));
+}
+function renderPoplanBody(){
+  const data=getPoplanData(); const rows=_filterPoplan(data);
+  const sumEl=document.getElementById('poplan-summary');
+  if(sumEl) sumEl.innerHTML='PO Planning — <b>'+rows.length.toLocaleString()+'</b> of '+data.rows.length.toLocaleString()+' SKUs <span style="color:var(--muted);font-weight:400;">· Demand Forecast &amp; PO Planning, Jan–Feb 2027</span>';
+  const ps=poplanState.pageSize, total=rows.length;
+  const pages=ps>0?Math.max(1,Math.ceil(total/ps)):1;
+  if(poplanState.page>=pages)poplanState.page=pages-1; if(poplanState.page<0)poplanState.page=0;
+  const start=ps>0?poplanState.page*ps:0, end=ps>0?Math.min(start+ps,total):total;
+  const page=rows.slice(start,end);
+  let h='';
+  if(!page.length) h='<tr><td colspan="'+data.cols.length+'" style="padding:20px;text-align:center;color:#5C6B7A;">No rows match</td></tr>';
+  else for(const r of page){ h+='<tr>'+r.cells.map((v,i)=>{ const H=String(data.cols[i]).toUpperCase(); const wrap=(i===1||H==='NOTES'); const safe=wrap?('<span title="'+String(r.text[i]||'').replace(/"/g,'&quot;')+'">'+String(v)+'</span>'):v; return '<td'+(data.numCols.has(i)?' class="num"':'')+'>'+safe+'</td>'; }).join('')+'</tr>'; }
+  let tb=document.querySelector('#poplan-table tbody'); if(!tb){ tb=document.createElement('tbody'); document.getElementById('poplan-table').appendChild(tb); }
+  tb.innerHTML=h;
+  const pager=document.getElementById('poplan-pager');
+  pager.querySelector('.info').textContent=total===0?'No rows':(ps>0?((start+1).toLocaleString()+'–'+end.toLocaleString()+' of '+total.toLocaleString()):(total.toLocaleString()+' rows'));
+  pager.querySelector('.page-num').textContent=ps>0?('Page '+(poplanState.page+1)+'/'+pages):'';
+  pager.querySelector('.prev').disabled=poplanState.page===0||ps===0;
+  pager.querySelector('.next').disabled=poplanState.page>=pages-1||ps===0;
+}
+function renderPoplanSummary(){
+  const el=document.getElementById('poplan-stats'); if(!el) return;
+  const src=(typeof PO_PLANNING!=='undefined')?PO_PLANNING:{headers:[],rows:[]};
+  const H=src.headers||[];
+  const ix=nm=>H.findIndex(h=>_normh(h)===_normh(nm));
+  const jan=ix('JAN PO  (order now)'), feb=ix('FEB PO  (order by Dec 11)'), tot=ix('TOTAL PO'), cost=ix('Cost ($)');
+  const num=v=>{ const n=parseFloat(String(v==null?'':v).replace(/[^0-9.\-]/g,'')); return isNaN(n)?0:n; };
+  let jU=0,fU=0,tU=0,val=0,skus=0;
+  for(const r of (src.rows||[])){ const j=num(r[jan]),f=num(r[feb]),t=num(r[tot]),c=num(r[cost]); jU+=j;fU+=f;tU+=t;val+=t*c; if(t>0)skus++; }
+  const card=(label,val,sub,color)=>'<div style="background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:10px;padding:10px 14px;">'
+    +'<div style="font-size:10.5px;font-weight:700;letter-spacing:.3px;color:var(--muted);text-transform:uppercase;">'+label+'</div>'
+    +'<div style="font-size:23px;font-weight:800;color:'+color+';line-height:1.15;margin-top:2px;">'+val+'</div>'
+    +'<div style="font-size:10.5px;color:var(--muted);margin-top:1px;">'+sub+'</div></div>';
+  el.innerHTML=
+     card('Total PO Needed', fmtCount(Math.round(tU))+' u', '≈ '+fmtCur(Math.round(val))+' at cost', 'var(--green-dark)')
+    +card('Jan PO (order now)', fmtCount(Math.round(jU))+' u', 'order this month', '#B45309')
+    +card('Feb PO (order by Dec 11)', fmtCount(Math.round(fU))+' u', 'order by Dec 11', '#1E6B22')
+    +card('SKUs to Order', fmtCount(skus), 'need replenishment', 'var(--green-dark)');
+}
+function renderPoplan(){ renderPoplanSummary(); renderPoplanHead(getPoplanData()); renderPoplanBody(); }
+function openPoplanColPopover(col,data,triggerEl){
+  const pop=ensureRptPop(); const wasOpen=!pop.classList.contains('hidden')&&pop.dataset.col===('P'+col); closeRptPop(); if(wasOpen)return;
+  pop.dataset.col='P'+col;
+  const counts=new Map(); for(const r of data.rows){ const v=String(r.text[col]||''); counts.set(v,(counts.get(v)||0)+1); }
+  const values=[...counts.entries()].sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true}));
+  if(!poplanState.colFilters[col]) poplanState.colFilters[col]=new Set();
+  const sel=poplanState.colFilters[col];
+  function renderList(query){ const qq=(query||'').toLowerCase().trim(); const matched=qq?values.filter(e=>e[0].toLowerCase().includes(qq)):values;
+    pop.querySelector('.match-count').textContent=matched.length.toLocaleString()+' value'+(matched.length===1?'':'s'); let hh='';
+    for(const [v,c] of matched.slice(0,500)){ const safeV=String(v).replace(/"/g,'&quot;').replace(/</g,'&lt;'); const disp=(v===''?'(blank)':String(v).replace(/</g,'&lt;')); const ck=sel.has(v)?'checked':'';
+      hh+='<label class="popover-item"><input type="checkbox" value="'+safeV+'" '+ck+'/><span class="v-text" title="'+disp+'">'+disp+'</span><span class="v-count">'+c.toLocaleString()+'</span></label>'; }
+    if(matched.length===0) hh='<div class="popover-truncated">No values match</div>'; pop.querySelector('.popover-list').innerHTML=hh; }
+  function apply(){ const ns=new Set(),visible=new Set(); pop.querySelectorAll('.popover-list input[type=checkbox]').forEach(cb=>{ visible.add(cb.value); if(cb.checked)ns.add(cb.value); });
+    for(const v of sel) if(!visible.has(v)) ns.add(v); poplanState.colFilters[col]=ns; poplanState.page=0; renderPoplanHead(getPoplanData()); renderPoplanBody(); }
+  pop.querySelector('.popover-search').value=''; pop.querySelector('.popover-search').oninput=e=>renderList(e.target.value);
+  pop.querySelector('.select-all').onclick=e=>{ e.preventDefault(); pop.querySelectorAll('.popover-list input[type=checkbox]').forEach(cb=>cb.checked=true); apply(); };
+  pop.querySelector('.select-none').onclick=e=>{ e.preventDefault(); pop.querySelectorAll('.popover-list input[type=checkbox]').forEach(cb=>cb.checked=false); apply(); };
+  pop.querySelector('.popover-clear').onclick=()=>{ poplanState.colFilters[col]=new Set(); closeRptPop(); poplanState.page=0; renderPoplanHead(getPoplanData()); renderPoplanBody(); };
+  pop.querySelector('.popover-done').onclick=()=>closeRptPop();
+  pop.querySelector('.popover-list').onchange=e=>{ if(e.target&&e.target.matches('input[type=checkbox]')) apply(); };
+  renderList('');
+  const rect=triggerEl.getBoundingClientRect(); let left=rect.left; const popW=280,margin=10;
+  if(left+popW>window.innerWidth-margin) left=Math.max(margin,window.innerWidth-popW-margin);
+  let top=rect.bottom+4; const estH=Math.min(window.innerHeight*0.7,420);
+  if(top+estH>window.innerHeight-margin){ const at=rect.top-estH-4; top=at>=margin?at:Math.max(margin,window.innerHeight-estH-margin); }
+  pop.style.top=top+'px'; pop.style.left=left+'px'; pop.classList.remove('hidden');
+  setTimeout(()=>{ const s=pop.querySelector('.popover-search'); if(s)s.focus(); },50);
+}
+function ensurePoplanRendered(){
+  if(!poplanState.wired){ poplanState.wired=true;
+    document.querySelectorAll('#pane-poplan .poplan-pick').forEach(b=>b.addEventListener('click',()=>{
+      document.querySelectorAll('#pane-poplan .poplan-pick').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active'); poplanState.view=b.dataset.view; poplanState.page=0; poplanState.colFilters={}; poplanState.sortCol=null; poplanState.sortDir='asc'; renderPoplan();
+    }));
+    const si=document.getElementById('poplan-search'); if(si) si.addEventListener('input',()=>{ poplanState.search=si.value; poplanState.page=0; renderPoplanBody(); });
+    const pg=document.getElementById('poplan-pager');
+    pg.querySelector('.prev').addEventListener('click',()=>{ poplanState.page--; renderPoplanBody(); });
+    pg.querySelector('.next').addEventListener('click',()=>{ poplanState.page++; renderPoplanBody(); });
+    pg.querySelector('.page-size').addEventListener('change',e=>{ poplanState.pageSize=parseInt(e.target.value,10); poplanState.page=0; renderPoplanBody(); });
+  }
+  renderPoplan();
+}
+function exportPoplanToExcel(){
+  try{ const data=getPoplanData(); const rows=_filterPoplan(data);
+    const aoa=[['PO Planning — Demand Forecast Jan & Feb 2027 · Blessed Be Magick'],[],data.cols];
+    for(const r of rows) aoa.push(r.text.slice());
+    const wb=XLSX.utils.book_new(); const ws=XLSX.utils.aoa_to_sheet(aoa); XLSX.utils.book_append_sheet(wb,ws,'PO Planning');
+    XLSX.writeFile(wb,'BBM_PO_Planning_Jan_Feb_2027.xlsx');
+  }catch(e){ console.error('poplan export error',e); }
+}
+
 document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
   document.querySelectorAll('.pane').forEach(x => x.classList.remove('active'));
@@ -8002,6 +8188,8 @@ document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', (
     setTimeout(() => { try { ensureMonthlyRendered(); } catch (e) { console.error('monthly render error:', e); } }, 0);
   } else if (key === 'reports') {
     setTimeout(() => { try { ensureReportsRendered(); } catch (e) { console.error('reports render error:', e); } }, 0);
+  } else if (key === 'poplan') {
+    setTimeout(() => { try { ensurePoplanRendered(); } catch (e) { console.error('poplan render error:', e); } }, 0);
   }
 }));
 
